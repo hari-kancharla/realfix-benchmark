@@ -56,37 +56,24 @@ jobs:
       - name: Certify the pack through Docker (mutation limit 25, determinism 3)
         run: arena certify-pack packs/realfix_pilot_v1 --limit 25 --determinism-runs 3 --strict verified
 
-      - name: Controls
-        run: |
-          python - <<'PY'
-          import tempfile
-          from pathlib import Path
-          from arena.benchmark.benchmark_runner import run_benchmark
-          from arena.core.registry import create_reviewer
-          pack = Path("packs/realfix_pilot_v1")
-          expect = {
-              "reference-patch": "all",
-              "control:bad_patch": 0,
-              "control:malformed_patch": 0,
-              "control:detects_no_patch": 0,
-              "control:keyword_gamer": 0,
-          }
-          failures = []
-          with tempfile.TemporaryDirectory() as tmp:
-              for spec, want in expect.items():
-                  run = run_benchmark(pack, create_reviewer(spec), mode="full",
-                                      persist=False, output_dir=Path(tmp) / spec.replace(":", "_"))
-                  cr = run.case_results
-                  v = sum(1 for c in cr if getattr(c, "patch_applied", False) and getattr(c, "tests_passed", False))
-                  target = len(cr) if want == "all" else want
-                  print(f"{spec}: validated_repair={v}/{len(cr)} (want {target})")
-                  if v != target:
-                      failures.append(spec)
-          assert not failures, f"control expectations failed: {failures}"
-          PY
+      - name: Control gate regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Dataset-aware controls (reject invalid or incomplete runs)
+        run: python scripts/check_controls.py --output-dir runs/controls
+
+      - name: Recheck saved control evidence
+        run: python scripts/verify_controls.py runs/controls
+
+      - name: Retain control evidence, including failed attempts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: realfix-control-evidence
+          path: runs/controls/
 
       - name: Deterministic rebuild check
         run: |
-          python scripts/rebuild_pack.py
+          python scripts/rebuild_pack.py --check
           git diff --exit-code -- packs/realfix_pilot_v1 \
             || { echo "rebuild was not byte-identical"; exit 1; }
