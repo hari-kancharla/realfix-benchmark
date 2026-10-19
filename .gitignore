@@ -9,3 +9,6 @@ venv/
 
 # Reserve cases held back from the pack; never committed:
 /.reserve-cases/
+
+# Local calibration evidence is retained without becoming dataset source.
+/runs/
