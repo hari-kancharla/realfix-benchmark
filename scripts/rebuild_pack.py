@@ -14,14 +14,16 @@ Two consecutive runs produce byte-identical pack content.
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import yaml
-
 from arena.benchmark.pack_hash import write_checksum
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -439,38 +441,49 @@ def _notice_section(case: dict) -> str:
     )
 
 
-def main() -> None:
+def _build_pack_contents(pack: Path) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="realfix-rebuild-"))
     try:
-        if PACK.exists():
-            shutil.rmtree(PACK)
-        PACK.mkdir(parents=True)
-        (PACK / "licenses").mkdir()
+        pack.mkdir(parents=True, exist_ok=False)
+        (pack / "licenses").mkdir()
         ordered = sorted(CASES, key=lambda c: c["id"])
         notices = _NOTICE_HEADER
+        clones = {}
         for case in ordered:
-            clone = tmp / f"clone-{case['id']}"
-            subprocess.run(
-                ["git", "clone", "--quiet", case["repo_url"], str(clone)], check=True
-            )
+            if case["repo_url"] not in clones:
+                clone = tmp / f"clone-{len(clones)}"
+                subprocess.run(
+                    ["git", "clone", "--quiet", case["repo_url"], str(clone)], check=True
+                )
+                clones[case["repo_url"]] = clone
+            clone = clones[case["repo_url"]]
             _verify(clone, case)
             out = tmp / f"out-{case['id']}"
             subprocess.run(
                 [
-                    "arena", "import-fix",
-                    "--repo", str(clone),
-                    "--buggy-commit", case["buggy"],
-                    "--fixed-commit", case["fixed"],
-                    "--spec", str(SOURCES / case["id"] / "import-spec.yaml"),
-                    "--output", str(out),
-                    "--source-label", case["source_label"],
+                    sys.executable,
+                    "-c",
+                    "from arena.cli.main import app; app()",
+                    "import-fix",
+                    "--repo",
+                    str(clone),
+                    "--buggy-commit",
+                    case["buggy"],
+                    "--fixed-commit",
+                    case["fixed"],
+                    "--spec",
+                    str(SOURCES / case["id"] / "import-spec.yaml"),
+                    "--output",
+                    str(out),
+                    "--source-label",
+                    case["source_label"],
                 ],
                 check=True,
             )
-            shutil.copytree(out / case["id"], PACK / case["id"])
+            shutil.copytree(out / case["id"], pack / case["id"])
             for repo_path, dest in case["licenses"]:
                 blob = _git_bytes(["show", f"{case['fixed']}:{repo_path}"], clone)
-                (PACK / "licenses" / dest).write_bytes(blob)
+                (pack / "licenses" / dest).write_bytes(blob)
             notices += _notice_section(case)
         notices += (
             "\nThe original per-file copyright and SPDX notices present in the upstream\n"
@@ -482,16 +495,91 @@ def main() -> None:
             "default_docker_image": DOCKER_IMAGE,
             "cases": [c["id"] for c in ordered],
         }
-        (PACK / "manifest.yaml").write_text(
-            yaml.safe_dump(manifest, sort_keys=True, default_flow_style=False), encoding="utf-8"
+        (pack / "manifest.yaml").write_text(
+            yaml.safe_dump(manifest, sort_keys=True, default_flow_style=False),
+            encoding="utf-8",
         )
-        (PACK / "THIRD_PARTY_NOTICES.md").write_text(notices, encoding="utf-8")
-        checksum = write_checksum(PACK)
+        (pack / "THIRD_PARTY_NOTICES.md").write_text(notices, encoding="utf-8")
+        # Git snapshots preserve source executable bits; generated public metadata
+        # needs a deterministic mode independent of the caller's umask.
+        for metadata in [pack / "manifest.yaml", pack / "THIRD_PARTY_NOTICES.md", *(pack / "licenses").iterdir()]:
+            metadata.chmod(0o644)
+        checksum = write_checksum(pack)
+        (pack / "pack.sha256").chmod(0o644)
         print(f"pack.sha256: {checksum}")
         print(f"cases: {len(ordered)}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _tree_manifest(root: Path) -> dict:
+    result = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Pack comparison refuses symbolic links")
+        if path.is_file():
+            result[path.relative_to(root).as_posix()] = (
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                stat.S_IMODE(path.stat().st_mode),
+            )
+    return result
+
+
+def rebuild_pack(destination: Path = PACK, *, check: bool = False) -> str:
+    """Stage the complete result; never overwrite an existing pack."""
+    destination = destination.absolute()
+    if destination.is_symlink() or (destination.exists() and not destination.is_dir()):
+        raise ValueError("Destination must be a pack directory, not a file or symlink")
+    if check and not destination.is_dir():
+        raise ValueError("Check mode requires an existing pack")
+    original = _tree_manifest(destination) if destination.exists() else None
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    staging_root = destination.parent / ".rebuild-tmp"
+    staging_root.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="pack-", dir=staging_root) as tmp:
+        staged = Path(tmp) / "pack"
+        _build_pack_contents(staged)
+        if destination.exists():
+            if original is None or _tree_manifest(destination) != original:
+                raise ValueError(
+                    "Destination changed during rebuild; existing work preserved"
+                )
+            if _tree_manifest(staged) != original:
+                raise ValueError(
+                    "Rebuild differs; existing pack preserved. Use --output with a fresh "
+                    "directory to inspect the candidate."
+                )
+            return "byte_identical"
+        if original is not None or check:
+            raise ValueError(
+                "Destination disappeared during rebuild; candidate not published"
+            )
+        # Reserve the new name without replacing a destination created by another writer.
+        destination.mkdir(exist_ok=False)
+        staged.rename(destination)
+        return "created"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=PACK,
+        help="Existing pack to check or a fresh destination",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify exact bytes and file modes without replacing the pack",
+    )
+    args = parser.parse_args()
+    try:
+        status = rebuild_pack(args.output, check=args.check)
+    except ValueError as exc:
+        parser.exit(1, f"rebuild_pack: {exc}\n")
+    print(f"rebuild_pack: {status}; {args.output}")
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
