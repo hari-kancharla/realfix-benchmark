@@ -2,8 +2,9 @@
 
 > **Provenance note.** This report was written while these five cases lived in the
 > harness repository as `packs/realfix_pilot_v1`. They were consolidated into
-> this repository's `realfix_pilot_v1` pack as Batch 3, and the harness repository no
-> longer ships case data. The findings below are unchanged; only the paths were
+> this repository's `realfix_pilot_v1` pack as Batch 3. These historical source and test
+> snapshots live here; the harness retains small authored calibration packs. The
+> findings below are unchanged; only the paths were
 > updated to their current locations, and the pack now runs under `realfix-pilot:2`
 > rather than the seed's own image.
 
@@ -145,7 +146,8 @@ dataset repository or content-addressed release artifact**, not grown indefinite
 inside `code-review-arena`. The core `code-review-arena` repository will remain the
 harness. (At the time this was only the packaging decision, with no dataset
 repository implemented. It has since been carried out: this repository is that
-dataset, and `code-review-arena` now ships no case data at all.)
+dataset. The historical RealFix snapshots live here; `code-review-arena` retains
+small authored calibration packs.)
 
 ## Limitations
 
