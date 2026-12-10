@@ -1,173 +1,97 @@
-# realfix-benchmark
+# RealFix
 
-Real bug fixes from real Python projects, turned into code-review test cases that
-actually run.
+Real bug fixes from real Python projects, turned into code review cases that actually run.
 
-## What this is
+[![CI](https://github.com/hari-kancharla/realfix-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/hari-kancharla/realfix-benchmark/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Code Review Arena](https://github.com/hari-kancharla/code-review-arena) is the tool.
-This repository is the data it runs on.
+Each case takes a real, merged bug fix and shows it backwards: the reviewer sees a diff
+that puts the bug back in and has to catch it. The project's own unmodified test suite
+decides whether a suggested repair works, so a case passes or fails on real behaviour,
+not on anyone's opinion. This is the dataset for
+[Code Review Arena](https://github.com/hari-kancharla/code-review-arena), which runs and
+scores the reviewers.
 
-Every RealFix case lives here, and nowhere else. The Arena repository holds the code
-that runs and scores reviewers, but it ships no cases. This repository installs Arena
-as a pinned dependency and uses it to build and check the cases.
+## What is in it
 
-They are separate repositories because each case ships a full copy of a project's
-source and tests. That is a lot of data to keep next to the tool.
+`packs/realfix_pilot_v1` holds **25 cases** from eight projects:
 
-## How every case is verified
+| Project | Cases |
+|---|---:|
+| pypa/packaging | 9 |
+| more-itertools | 6 |
+| kjd/idna | 4 |
+| pypa/installer | 2 |
+| tomli, attrs, click, rich | 1 each |
 
-Each case is rebuilt from its upstream repository on every push and checked end to end.
-None of this is asserted by hand:
+Each case directory has `before/` (fixed code), `after/` (buggy code), `pr.diff` (the
+fix, reversed) and `tests/` (the upstream suite at the fixed commit). The full case list
+is in [`docs/admission/`](docs/admission/).
 
-- **Rebuilt from source, byte for byte.** CI clones each upstream project, re-imports
-  all 25 cases from their pinned commits, and fails the build unless the result is
-  identical to what is committed. Nothing in the pack is hand-edited into place.
-- **Pinned to exact Git objects.** Every case records the buggy and fixed commit, both
-  tree SHAs, the object format, and the license file's blob SHA at that commit. Ancestry
-  is re-proved on every rebuild.
-- **Runs hermetically.** Tests execute in a pinned Docker image with networking off, no
-  submodules, no plugins, and pinned dependencies.
-- **Deterministic.** Every case is run three times and must produce the same verdict.
-- **Mutation tested.** Each case is measured against generated mutants; kill rates are
-  recorded per case, and a case with no viable mutants says so rather than reporting a
-  rate it did not measure.
-- **Adversarially controlled.** The reference patch must validate every case, while
-  bad-patch, malformed-patch, no-patch and keyword-gamer reviewers must validate none.
-  A case that a keyword stuffer can pass does not ship.
-- **Checked for leakage.** A strict contamination lint runs over every case, and no
-  upstream comment or test was deleted or renamed to satisfy it.
-- **Dated for training exposure.** Each case carries the date its fix became public,
-  read from the upstream commit object, so results can be split by model cutoff.
+## How a case is verified
 
-Per-case evidence for all of the above is in [`docs/admission/`](docs/admission/).
+Nothing is asserted by hand. On every push, CI:
 
-## How a case works
+- **rebuilds every case from upstream** at its pinned commits and fails unless the
+  result is byte-for-byte identical to what is committed;
+- **runs the tests in a pinned Docker image** with networking off, three times, and
+  requires the same verdict each time;
+- **runs controls**: the reference fix must repair every case, while bad, malformed,
+  missing and keyword-stuffing patches must repair none;
+- **re-checks the saved control evidence** against the pack checksum and the exact
+  harness code that produced it.
 
-Each case starts from a real bug fix in a real project. We take the code from just
-before the fix and just after it, then show the change backwards. The reviewer sees a
-diff that puts the bug back in, and has to catch it.
+Every case also records mutation kill rates and the date its fix became public, so
+results can be split by a model's training cutoff.
 
-Inside a case directory:
-
-- `before/` is the fixed code
-- `after/` is the buggy code
-- `pr.diff` is the real fix, reversed
-- `tests/` is the project's own test suite at the fixed commit
-
-These are not the original pull requests that introduced the bugs. We build them from
-the fixes. The tests are the upstream project's, unmodified, so a case passes or fails
-on real behaviour rather than on our opinion.
-
-## What is in the pack
-
-RealFix Pilot v1 holds **25 cases** across eight upstream projects, added in three
-batches. Tests run in a pinned Docker image, `realfix-pilot:2`, containing only pytest
-and hypothesis.
-
-| case id | upstream | batch | category | license |
-|---|---|---|---|---|
-| `more_itertools_windowed_zero_size_001` | more-itertools/more-itertools | 1 | input-validation | MIT |
-| `packaging_dependency_group_error_cache_001` | pypa/packaging | 1 | state-management | Apache-2.0 OR BSD-2-Clause |
-| `packaging_infinity_self_comparison_001` | pypa/packaging | 2 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `packaging_normalized_name_double_hyphen_001` | pypa/packaging | 2 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `packaging_direct_url_at_in_password_001` | pypa/packaging | 2 | security | Apache-2.0 OR BSD-2-Clause |
-| `packaging_empty_project_name_001` | pypa/packaging | 2 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `packaging_nested_extra_normalization_001` | pypa/packaging | 2 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `packaging_license_empty_parens_001` | pypa/packaging | 2 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `more_itertools_numeric_range_reversed_empty_001` | more-itertools/more-itertools | 2 | correctness | MIT |
-| `more_itertools_split_before_empty_001` | more-itertools/more-itertools | 2 | correctness | MIT |
-| `more_itertools_last_reversed_none_001` | more-itertools/more-itertools | 2 | correctness | MIT |
-| `more_itertools_chunked_even_001` | more-itertools/more-itertools | 2 | correctness | MIT |
-| `more_itertools_split_after_maxsplit_001` | more-itertools/more-itertools | 2 | correctness | MIT |
-| `idna_invalid_alabel_001` | kjd/idna | 2 | correctness | BSD-3-Clause |
-| `idna_non_ascii_bytes_encode_001` | kjd/idna | 2 | correctness | BSD-3-Clause |
-| `idna_non_string_input_001` | kjd/idna | 2 | correctness | BSD-3-Clause |
-| `idna_unknown_codepoint_joiner_001` | kjd/idna | 2 | correctness | BSD-3-Clause |
-| `installer_path_traversal_001` | pypa/installer | 2 | security | MIT |
-| `installer_unbound_executable_001` | pypa/installer | 2 | correctness | MIT |
-| `tomli_text_mode_load_001` | hukkin/tomli | 2 | correctness | MIT |
-| `attrs_frozen_error_message_001` | python-attrs/attrs | 3 | correctness | MIT |
-| `click_shared_default_precedence_001` | pallets/click | 3 | correctness | BSD-3-Clause |
-| `packaging_marker_extra_normalization_001` | pypa/packaging | 3 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `packaging_name_validation_newline_001` | pypa/packaging | 3 | correctness | Apache-2.0 OR BSD-2-Clause |
-| `rich_table_padding_width_001` | Textualize/rich | 3 | correctness | MIT |
-
-## Reproduce it
+## Quick start
 
 ```bash
-pip install -r requirements-harness.txt          # Code Review Arena, pinned by commit
-docker/realfix_pilot/build.sh                    # build realfix-pilot:2
-python scripts/rebuild_pack.py                   # rebuild every case from upstream
+pip install -r requirements-harness.txt      # Code Review Arena, pinned by commit
+python -m unittest discover -s tests         # control gate tests, no Docker needed
+docker/realfix_pilot/build.sh                # build the realfix-pilot:2 test image
+python scripts/rebuild_pack.py --check       # rebuild all 25 cases and compare
 arena validate packs/realfix_pilot_v1
-arena lint-cases packs/realfix_pilot_v1 --strict
 arena certify-pack packs/realfix_pilot_v1 --limit 25 --determinism-runs 3
+python scripts/check_controls.py             # run the five controls through Docker
+python scripts/verify_controls.py runs/controls-<timestamp>   # recheck saved evidence
 ```
 
-`rebuild_pack.py` clones each upstream project and rebuilds all 25 cases from their
-pinned commits. The result is byte-for-byte identical to what is committed here, and
-CI checks that on every push. Nothing in this repository is hand-edited into place.
+## Status
 
-## Layout
+- All 25 cases pass CI certification and have a signed admission checklist. They are
+  accepted at the **provisional** level; a second, independent reviewer is the next step.
+- 25 cases is a methodology pilot, not a leaderboard. It cannot rank reviewers with
+  confidence.
+- Selection leans toward small fixes in small, dependency-free libraries, because a case
+  must run offline with no plugins or submodules.
+- The controls are calibration from the case metadata, not results for any AI reviewer.
 
+More: [benchmark protocol](docs/benchmark-protocol-v0.1.md),
+[evaluation plan](docs/evaluation-plan.md),
+batch reports [1](docs/batch-01-report.md), [2](docs/batch-02-report.md),
+[3](docs/batch-03-report.md).
+
+## Related repositories
+
+- [code-review-arena](https://github.com/hari-kancharla/code-review-arena): the harness
+  that runs and scores reviewers on these cases.
+- [validation-integrity](https://github.com/hari-kancharla/validation-integrity): a study
+  of whether a change's own passing tests make reviewers approve wrong code.
+
+## Citation
+
+```bibtex
+@misc{kancharla2026realfix,
+  author       = {Kancharla, Hari},
+  title        = {RealFix: Execution-Verified Historical Code Review Cases},
+  year         = {2026},
+  howpublished = {\url{https://github.com/hari-kancharla/realfix-benchmark}}
+}
 ```
-sources/    the human inputs for each case: what to import, and the evidence for it
-packs/      the generated pack: cases, licenses, notices, manifest, checksum
-docker/     the pinned test image
-scripts/    the rebuilder
-docs/       protocol, admission checklist, batch reports, evaluation plan
-```
-
-## Documentation
-
-- [Benchmark protocol](docs/benchmark-protocol-v0.1.md) - how a case is defined,
-  built, and admitted, and what each rejection reason means
-- [Admission checklist](docs/case-admission-checklist.md) - what a person checks
-  before a case is accepted
-- [Provenance and attribution](docs/provenance-and-attribution.md) - how upstream
-  licenses and notices are preserved
-- [Evaluation plan](docs/evaluation-plan.md) - what we intend to measure, and what
-  would tell us to stop
-- Batch reports: [1](docs/batch-01-report.md), [2](docs/batch-02-report.md),
-  [3](docs/batch-03-report.md)
-
-## Status and limits
-
-**Acceptance.** Every case is accepted at the **provisional** level: CI certifies it and
-the builder has signed its [admission checklist](docs/admission/). Paper-grade
-acceptance additionally requires a second reviewer who is not the builder, which is the
-next step for this pack rather than a finished one.
-
-**Scale.** 25 cases is a methodology pilot, not a leaderboard. It demonstrates the
-pipeline end to end; it cannot separate one reviewer from another with confidence, and
-no ranking claim should be built on it.
-
-**Selection.** A case is only admitted if every changed file is clearly either source
-or test, and if the test runs offline with no plugins and no submodules. That rules
-out fixes that touch changelogs, keep test data in a submodule, or need the network.
-
-The result leans toward small fixes in small, dependency-free libraries. Any analysis
-built on this pack has to say so.
-
-### Candidates that could not be built
-
-- **Rich** `39ee57dfe70614381c3ebce34cb35cab557af2f5` — **HOLD**, reason
-  `intermediate_fix_superseded_during_review`: the selected commit is an intermediate
-  implementation inside PR #3938 that was followed by further implementation and test
-  commits. Not auto-replaced.
-- **tomlkit** `d548e18b71b28d0e9628127bf0b9dfc5a254dca0` (PR #527) — **FAILED**, reason
-  `tests_tree_contains_submodule`: at the fixed commit the `tests/` tree contains a git
-  submodule (`tests/toml-test`, gitlink mode `160000`) that the importer correctly
-  refuses to materialize, and the targeted test sits beside it at the `tests/` root, so
-  no submodule-free `tests_root` exists. It cannot be imported without weakening
-  importer policy, which is out of scope. Evidence is retained under `sources/` as a
-  documented failed candidate. Not auto-replaced.
 
 ## License
 
-The code and case metadata in this repository are MIT licensed. See [LICENSE](LICENSE).
-
-Vendored upstream source and tests keep **their own** upstream licenses. Nothing here
-is relicensed. Each pack carries the full license texts in `packs/<pack>/licenses/`
-and records what came from where in `packs/<pack>/THIRD_PARTY_NOTICES.md`. See
-[`LICENSES/README.md`](LICENSES/README.md) for the details.
+The code and case metadata here are MIT. The vendored upstream source and tests keep
+their own licenses; full texts are in `packs/realfix_pilot_v1/licenses/` and the
+details are in [`LICENSES/README.md`](LICENSES/README.md).
