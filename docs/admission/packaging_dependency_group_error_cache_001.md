@@ -12,7 +12,7 @@ Case id:       packaging_dependency_group_error_cache_001
 Upstream:      pypa/packaging
 Buggy commit:  e64c20eb7a854c72710d4c962bc8a95f343230e6
 Fixed commit:  349abfad0688f42eb835ed8a10380d6cbf6940e7
-Builder: Hari Kancharla            Build date: 2026-08-24
+Builder: Hari Kancharla            Build date: 2026-06-24
 ```
 
 ## 1. Provenance
