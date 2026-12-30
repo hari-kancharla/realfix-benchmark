@@ -1,0 +1,11 @@
+{
+  "base": "abc07390f17452b83c9f5e988f2cb362959bf059",
+  "bugs_from": [
+    "more_itertools_chunked_even_001"
+  ],
+  "head": "c0780fbbba9655d36de09b872981ffd4a90eb120",
+  "head_subject": "Add chunked_even",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "more-itertools/more-itertools"
+}

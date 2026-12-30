@@ -1,0 +1,12 @@
+{
+  "base": "33cc1f75a0b91113ca1feb0751416ec4a165e3f4",
+  "bugs_from": [
+    "packaging_name_validation_newline_001",
+    "packaging_normalized_name_double_hyphen_001"
+  ],
+  "head": "61e6efb6b6ee99e445f575bc522b716daeaa37cf",
+  "head_subject": "Support enriched metadata in `packaging.metadata` (#686)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

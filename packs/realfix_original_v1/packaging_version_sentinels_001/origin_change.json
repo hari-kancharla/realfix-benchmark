@@ -1,0 +1,11 @@
+{
+  "base": "9b6f703d65cfbf57cf5b4aee224b89c215f931eb",
+  "bugs_from": [
+    "packaging_infinity_self_comparison_001"
+  ],
+  "head": "0d92c43f3509f0d0d65426885fa8ba1d02e06698",
+  "head_subject": "Merge pull request #1 from pypa/pep440",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

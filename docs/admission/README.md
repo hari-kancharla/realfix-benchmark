@@ -12,6 +12,13 @@ All 25 cases are **accepted** at the `provisional` level. Reaching `paper-grade`
 additionally requires a second reviewer who is not the builder, so the
 independent-reviewer line is left for that person to sign.
 
+## Dates
+
+"Build date" is the day the case was first imported. The sign-off dates are the day the
+checklists were completed, 2026-08-28. Some commits in this repository's history carry
+April 2026 author dates that are earlier than the work itself, so go by the dates in the
+checklists, not by those commit dates.
+
 ## The two judgment labels
 
 No measurement supplies these, so both are recorded with the reasoning behind them.

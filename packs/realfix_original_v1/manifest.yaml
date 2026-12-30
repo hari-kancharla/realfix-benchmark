@@ -1,0 +1,18 @@
+cases:
+- click_default_reconciliation_001
+- idna_joiner_context_001
+- installer_executable_bit_001
+- more_itertools_chunked_even_001
+- more_itertools_last_reversed_001
+- more_itertools_numeric_range_reversed_001
+- more_itertools_split_after_maxsplit_001
+- packaging_dependency_groups_001
+- packaging_direct_url_001
+- packaging_enriched_metadata_001
+- packaging_filename_parsers_001
+- packaging_license_expression_001
+- packaging_marker_parser_001
+- packaging_version_sentinels_001
+default_docker_image: realfix-original:1
+name: RealFix Original v1
+version: realfix_original_v1

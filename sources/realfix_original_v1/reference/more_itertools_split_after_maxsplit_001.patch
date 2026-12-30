@@ -1,0 +1,15 @@
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 173f505..c49ed25 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1162,7 +1162,9 @@ def split_after(iterable, pred, maxsplit=-1):
+         if pred(item) and buf:
+             yield buf
+             if maxsplit == 1:
+-                yield list(it)
++                buf = list(it)
++                if buf:
++                    yield buf
+                 return
+             buf = []
+             maxsplit -= 1

@@ -1,0 +1,11 @@
+{
+  "base": "6c338a8425803476769151953cc5de5548e2befa",
+  "bugs_from": [
+    "packaging_license_empty_parens_001"
+  ],
+  "head": "029f41580098bcf52b69684843bdc7ea37959a7e",
+  "head_subject": "PEP 639: Implement License-Expression and License-File (#828)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

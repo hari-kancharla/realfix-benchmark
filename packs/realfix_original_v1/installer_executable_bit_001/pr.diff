@@ -1,0 +1,237 @@
+diff --git a/src/installer/_core.py b/src/installer/_core.py
+index d19e62753ec8f024f513e9d5d2e53f4c0293f35c..525460ccc0ea1ea6283750dc4066cdea45f247d7 100644
+--- a/src/installer/_core.py
++++ b/src/installer/_core.py
+@@ -93,7 +93,7 @@ def install(
+             written_records.append((Scheme("scripts"), record))
+ 
+     # Write all the files from the wheel.
+-    for record_elements, stream in source.get_contents():
++    for record_elements, stream, is_executable in source.get_contents():
+         source_record = RecordEntry.from_elements(*record_elements)
+         path = source_record.path
+         # Skip the RECORD, which is written at the end, based on this info.
+@@ -110,6 +110,7 @@ def install(
+             scheme=scheme,
+             path=destination_path,
+             stream=stream,
++            is_executable=is_executable,
+         )
+         written_records.append((scheme, record))
+ 
+@@ -122,6 +123,7 @@ def install(
+                 scheme=root_scheme,
+                 path=path,
+                 stream=other_stream,
++                is_executable=is_executable,
+             )
+         written_records.append((root_scheme, record))
+ 
+diff --git a/src/installer/destinations.py b/src/installer/destinations.py
+index 368d930e0f0acd9621b40ffe665836cebc25bcb8..13c165b24010d40431b518fe59e81e7523383eb8 100644
+--- a/src/installer/destinations.py
++++ b/src/installer/destinations.py
+@@ -11,6 +11,7 @@ from installer.utils import (
+     construct_record_file,
+     copyfileobj_with_hashing,
+     fix_shebang,
++    make_file_executable,
+ )
+ 
+ if TYPE_CHECKING:
+@@ -44,13 +45,18 @@ class WheelDestination:
+         raise NotImplementedError
+ 
+     def write_file(
+-        self, scheme: Scheme, path: Union[str, "os.PathLike[str]"], stream: BinaryIO
++        self,
++        scheme: Scheme,
++        path: Union[str, "os.PathLike[str]"],
++        stream: BinaryIO,
++        is_executable: bool,
+     ) -> RecordEntry:
+         """Write a file to correct ``path`` within the ``scheme``.
+ 
+         :param scheme: scheme to write the file in (like "purelib", "platlib" etc).
+         :param path: path within that scheme
+         :param stream: contents of the file
++        :param is_executable: whether the file should be made executable
+ 
+         The stream would be closed by the caller, after this call.
+ 
+@@ -108,12 +114,19 @@ class SchemeDictionaryDestination(WheelDestination):
+         self.script_kind = script_kind
+         self.hash_algorithm = hash_algorithm
+ 
+-    def write_to_fs(self, scheme: Scheme, path: str, stream: BinaryIO) -> RecordEntry:
++    def write_to_fs(
++        self,
++        scheme: Scheme,
++        path: str,
++        stream: BinaryIO,
++        is_executable: bool,
++    ) -> RecordEntry:
+         """Write contents of ``stream`` to the correct location on the filesystem.
+ 
+         :param scheme: scheme to write the file in (like "purelib", "platlib" etc).
+         :param path: path within that scheme
+         :param stream: contents of the file
++        :param is_executable: whether the file should be made executable
+ 
+         - Ensures that an existing file is not being overwritten.
+         - Hashes the written content, to determine the entry in the ``RECORD`` file.
+@@ -130,16 +143,24 @@ class SchemeDictionaryDestination(WheelDestination):
+         with open(target_path, "wb") as f:
+             hash_, size = copyfileobj_with_hashing(stream, f, self.hash_algorithm)
+ 
++        if is_executable:
++            make_file_executable(target_path)
++
+         return RecordEntry(path, Hash(self.hash_algorithm, hash_), size)
+ 
+     def write_file(
+-        self, scheme: Scheme, path: Union[str, "os.PathLike[str]"], stream: BinaryIO
++        self,
++        scheme: Scheme,
++        path: Union[str, "os.PathLike[str]"],
++        stream: BinaryIO,
++        is_executable: bool,
+     ) -> RecordEntry:
+         """Write a file to correct ``path`` within the ``scheme``.
+ 
+         :param scheme: scheme to write the file in (like "purelib", "platlib" etc).
+         :param path: path within that scheme
+         :param stream: contents of the file
++        :param is_executable: whether the file should be made executable
+ 
+         - Changes the shebang for files in the "scripts" scheme.
+         - Uses :py:meth:`SchemeDictionaryDestination.write_to_fs` for the
+@@ -149,9 +170,11 @@ class SchemeDictionaryDestination(WheelDestination):
+ 
+         if scheme == "scripts":
+             with fix_shebang(stream, self.interpreter) as stream_with_different_shebang:
+-                return self.write_to_fs(scheme, path_, stream_with_different_shebang)
++                return self.write_to_fs(
++                    scheme, path_, stream_with_different_shebang, is_executable
++                )
+ 
+-        return self.write_to_fs(scheme, path_, stream)
++        return self.write_to_fs(scheme, path_, stream, is_executable)
+ 
+     def write_script(
+         self, name: str, module: str, attr: str, section: "ScriptSection"
+@@ -174,7 +197,9 @@ class SchemeDictionaryDestination(WheelDestination):
+         script_name, data = script.generate(self.interpreter, self.script_kind)
+ 
+         with io.BytesIO(data) as stream:
+-            entry = self.write_to_fs(Scheme("scripts"), script_name, stream)
++            entry = self.write_to_fs(
++                Scheme("scripts"), script_name, stream, is_executable=True
++            )
+ 
+             path = os.path.join(self.scheme_dict[Scheme("scripts")], script_name)
+             mode = os.stat(path).st_mode
+@@ -206,4 +231,6 @@ class SchemeDictionaryDestination(WheelDestination):
+             return path + "/"
+ 
+         with construct_record_file(records, prefix_for_scheme) as record_stream:
+-            self.write_to_fs(scheme, record_file_path, record_stream)
++            self.write_to_fs(
++                scheme, record_file_path, record_stream, is_executable=False
++            )
+diff --git a/src/installer/sources.py b/src/installer/sources.py
+index ca7264d7e1880b6051b1f44645d9dec7e01563c9..84c914fc5e2cf1c56926dbd6ce68de9bed024dca 100644
+--- a/src/installer/sources.py
++++ b/src/installer/sources.py
+@@ -2,6 +2,7 @@
+ 
+ import os
+ import posixpath
++import stat
+ import zipfile
+ from contextlib import contextmanager
+ from typing import BinaryIO, Iterator, List, Tuple, cast
+@@ -9,7 +10,7 @@ from typing import BinaryIO, Iterator, List, Tuple, cast
+ import installer.records
+ import installer.utils
+ 
+-WheelContentElement = Tuple[Tuple[str, str, str], BinaryIO]
++WheelContentElement = Tuple[Tuple[str, str, str], BinaryIO, bool]
+ 
+ 
+ __all__ = ["WheelSource", "WheelFile"]
+@@ -68,12 +69,13 @@ class WheelSource:
+         """Sequential access to all contents of the wheel (including dist-info files).
+ 
+         This method should return an iterable. Each value from the iterable must be a
+-        tuple containing 2 elements:
++        tuple containing 3 elements:
+ 
+         - record: 3-value tuple, to pass to
+           :py:meth:`RecordEntry.from_elements <installer.records.RecordEntry.from_elements>`.
+         - stream: An :py:class:`io.BufferedReader` object, providing the contents of the
+           file at the location provided by the first element (path).
++        - is_executable: A boolean, representing whether the item has an executable bit.
+ 
+         All paths must be relative to the root of the wheel.
+ 
+@@ -81,7 +83,7 @@ class WheelSource:
+ 
+             >>> iterable = wheel_source.get_contents()
+             >>> next(iterable)
+-            (('pkg/__init__.py', '', '0'), <...>)
++            (('pkg/__init__.py', '', '0'), <...>, False)
+ 
+         This method may be called multiple times. Each iterable returned must
+         provide the same content upon reading from a specific file's stream.
+@@ -158,6 +160,11 @@ class WheelFile(WheelSource):
+                 item.filename,
+             )  # should not happen for valid wheels
+ 
++            # Borrowed from:
++            # https://github.com/pypa/pip/blob/0f21fb92/src/pip/_internal/utils/unpacking.py#L96-L100
++            mode = item.external_attr >> 16
++            is_executable = bool(mode and stat.S_ISREG(mode) and mode & 0o111)
++
+             with self._zipfile.open(item) as stream:
+                 stream_casted = cast("BinaryIO", stream)
+-                yield record, stream_casted
++                yield record, stream_casted, is_executable
+diff --git a/src/installer/utils.py b/src/installer/utils.py
+index f6ad1bfbcb90475303d56ce436b85b27719d9917..0ccce12eb15adcd6a3dc59c12da58f3719aa18ae 100644
+--- a/src/installer/utils.py
++++ b/src/installer/utils.py
+@@ -19,6 +19,7 @@ from typing import (
+     NewType,
+     Optional,
+     Tuple,
++    Union,
+     cast,
+ )
+ 
+@@ -38,6 +39,7 @@ __all__ = [
+     "fix_shebang",
+     "construct_record_file",
+     "parse_entrypoints",
++    "make_file_executable",
+     "WheelFilename",
+     "SCHEME_NAMES",
+ ]
+@@ -229,3 +231,17 @@ def parse_entrypoints(text: str) -> Iterable[Tuple[str, str, str, "ScriptSection
+             script_section = cast("ScriptSection", section[: -len("_scripts")])
+ 
+             yield name, module, attrs, script_section
++
++
++def _current_umask() -> int:
++    """Get the current umask which involves having to set it temporarily."""
++    mask = os.umask(0)
++    os.umask(mask)
++    return mask
++
++
++# Borrowed from:
++# https://github.com/pypa/pip/blob/0f21fb92/src/pip/_internal/utils/unpacking.py#L93
++def make_file_executable(path: Union[str, "os.PathLike[str]"]) -> None:
++    """Make the file at the provided path executable."""
++    os.chmod(path, (0o777 & ~_current_umask() | 0o111))

@@ -1,0 +1,11 @@
+{
+  "base": "2f933f2a60e7b84d503b84a1713a8d112cfe49c1",
+  "bugs_from": [
+    "packaging_direct_url_at_in_password_001"
+  ],
+  "head": "c4d2b3a440873410e92bbb3d247606f978cd3f69",
+  "head_subject": "feat: direct_url (#944)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

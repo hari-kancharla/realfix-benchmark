@@ -1,0 +1,13 @@
+diff --git a/src/installer/_core.py b/src/installer/_core.py
+index 525460c..131989c 100644
+--- a/src/installer/_core.py
++++ b/src/installer/_core.py
+@@ -123,7 +123,7 @@ def install(
+                 scheme=root_scheme,
+                 path=path,
+                 stream=other_stream,
+-                is_executable=is_executable,
++                is_executable=False,
+             )
+         written_records.append((root_scheme, record))
+ 

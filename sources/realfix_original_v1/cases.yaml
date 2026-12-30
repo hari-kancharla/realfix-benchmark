@@ -1,0 +1,293 @@
+cases:
+- id: click_default_reconciliation_001
+  repo_url: https://github.com/pallets/click
+  source_label: pallets/click
+  base: 5c1239b0116b66492cdd0848144ab3c78a04495a
+  head: 565f36d5bc4a15d304337b749e113fb4477b1843
+  head_subject: Fix reconciliation of envvar with `default`, `flag_value` and `type` parameters for flag
+    options (#2956)
+  kind: regression
+  source_dir: src/click
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_defaults.py
+  - test_options.py
+  - test_basic.py
+  licenses:
+  - - LICENSE.txt
+    - click-BSD-3-Clause.txt
+  spdx: BSD-3-Clause
+  bugs_from:
+  - click_shared_default_precedence_001
+- id: idna_joiner_context_001
+  repo_url: https://github.com/kjd/idna
+  source_label: kjd/idna
+  base: cd58a23173d2b0a40b95ee680baf3e59e8d33966
+  head: c1b3154939907fab67c5754346afaebe165ce8e6
+  head_subject: 'Merge pull request #172 from kjd/optimize-contextj'
+  kind: regression
+  source_dir: idna
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_idna.py
+  licenses:
+  - - LICENSE.md
+    - idna-BSD-3-Clause-2013-2024.txt
+  spdx: BSD-3-Clause
+  bugs_from:
+  - idna_unknown_codepoint_joiner_001
+- id: installer_executable_bit_001
+  reword:
+    executable bit: wrong file mode
+  repo_url: https://github.com/pypa/installer
+  source_label: pypa/installer
+  base: bf68f7b045ffc08784af03cf2433548c9ee9e8ca
+  head: 245896289a590bd9be505bd061d4f49372948a16
+  head_subject: 'Merge pull request #90 from pradyunsg/preserve-executable-bit'
+  kind: introduced_with_new_code
+  source_dir: src/installer
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_core.py
+  licenses:
+  - - LICENSE
+    - installer-MIT.txt
+  spdx: MIT
+  bugs_from:
+  - installer_unbound_executable_001
+- id: more_itertools_chunked_even_001
+  repo_url: https://github.com/more-itertools/more-itertools
+  source_label: more-itertools/more-itertools
+  base: abc07390f17452b83c9f5e988f2cb362959bf059
+  head: c0780fbbba9655d36de09b872981ffd4a90eb120
+  head_subject: Add chunked_even
+  kind: introduced_with_new_code
+  source_dir: more_itertools
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_more.py
+  licenses:
+  - - LICENSE
+    - more_itertools-MIT.txt
+  spdx: MIT
+  bugs_from:
+  - more_itertools_chunked_even_001
+- id: more_itertools_last_reversed_001
+  repo_url: https://github.com/more-itertools/more-itertools
+  source_label: more-itertools/more-itertools
+  base: 2269f6e287a90121e5fae4bf0b7479d95b7f0e1c
+  head: de5ba0e9994a8b3c174cd07dff746f2557ea3969
+  head_subject: 'Merge pull request #454 from more-itertools/last-reversed'
+  kind: regression
+  source_dir: more_itertools
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_more.py
+  licenses:
+  - - LICENSE
+    - more_itertools-MIT.txt
+  spdx: MIT
+  bugs_from:
+  - more_itertools_last_reversed_none_001
+- id: more_itertools_numeric_range_reversed_001
+  repo_url: https://github.com/more-itertools/more-itertools
+  source_label: more-itertools/more-itertools
+  base: ba499fc5f38c7441271c3f147cfd9abbc587556d
+  head: e08fff0833f6d692da9aa806cec6966bc35e6355
+  head_subject: Make numeric_range an iterable (#363)
+  kind: introduced_with_new_code
+  source_dir: more_itertools
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_more.py
+  licenses:
+  - - LICENSE
+    - more_itertools-MIT.txt
+  spdx: MIT
+  bugs_from:
+  - more_itertools_numeric_range_reversed_empty_001
+- id: more_itertools_split_after_maxsplit_001
+  repo_url: https://github.com/more-itertools/more-itertools
+  source_label: more-itertools/more-itertools
+  base: 15407c7185f817eb7c820ee3e82402eb4a41e2f8
+  head: 25d8991d5e0e328d154b18b041624996db322759
+  head_subject: 'Merge pull request #382 from jferard/maxsplit'
+  kind: introduced_with_new_code
+  source_dir: more_itertools
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_more.py
+  licenses:
+  - - LICENSE
+    - more_itertools-MIT.txt
+  spdx: MIT
+  bugs_from:
+  - more_itertools_split_after_maxsplit_001
+- id: packaging_dependency_groups_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: c4d2b3a440873410e92bbb3d247606f978cd3f69
+  head: a3b6a1f6c34182414558ad3628814cce1f039004
+  head_subject: 'feat: add a new `packaging.dependency_groups` module, based on the existing `dependency-groups`
+    package (#1065)'
+  kind: introduced_with_new_code
+  source_dir: src/packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_dependency_groups.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_dependency_group_error_cache_001
+- id: packaging_direct_url_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 2f933f2a60e7b84d503b84a1713a8d112cfe49c1
+  head: c4d2b3a440873410e92bbb3d247606f978cd3f69
+  head_subject: 'feat: direct_url (#944)'
+  kind: introduced_with_new_code
+  source_dir: src/packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_direct_url.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_direct_url_at_in_password_001
+- id: packaging_enriched_metadata_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 33cc1f75a0b91113ca1feb0751416ec4a165e3f4
+  head: 61e6efb6b6ee99e445f575bc522b716daeaa37cf
+  head_subject: Support enriched metadata in `packaging.metadata` (#686)
+  kind: introduced_with_new_code
+  source_dir: src/packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_utils.py
+  - test_metadata.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_name_validation_newline_001
+  - packaging_normalized_name_double_hyphen_001
+- id: packaging_filename_parsers_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 1b26f8455d8c886cbfd37839eafab3373d1809f2
+  head: da68002685b0a7d0027e189129d6bde35303a58b
+  head_subject: Add functions for parsing wheel and sdist filenames (#387)
+  kind: introduced_with_new_code
+  source_dir: packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_utils.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_empty_project_name_001
+- id: packaging_license_expression_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 6c338a8425803476769151953cc5de5548e2befa
+  head: 029f41580098bcf52b69684843bdc7ea37959a7e
+  head_subject: 'PEP 639: Implement License-Expression and License-File (#828)'
+  kind: introduced_with_new_code
+  source_dir: src/packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_licenses.py
+  - test_metadata.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_license_empty_parens_001
+- id: packaging_marker_parser_001
+  reword:
+    iterate: visit each
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 2bd5da391c302f2f5a18fd3e2bd9fb3b75c02e34
+  head: 2e5593c1288b9f1b57bb1f79acc0ed5fd1b7009c
+  head_subject: Handwritten parser for parsing requirements (#484)
+  kind: regression
+  source_dir: packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_markers.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0 OR BSD-2-Clause
+  bugs_from:
+  - packaging_marker_extra_normalization_001
+  - packaging_nested_extra_normalization_001
+- id: packaging_version_sentinels_001
+  repo_url: https://github.com/pypa/packaging
+  source_label: pypa/packaging
+  base: 9b6f703d65cfbf57cf5b4aee224b89c215f931eb
+  head: 0d92c43f3509f0d0d65426885fa8ba1d02e06698
+  head_subject: 'Merge pull request #1 from pypa/pep440'
+  kind: introduced_with_new_code
+  source_dir: packaging
+  tests_dir: tests
+  test_files:
+  - test_regression.py
+  - test_structures.py
+  licenses:
+  - - LICENSE
+    - packaging-LICENSE.txt
+  - - LICENSE.APACHE
+    - packaging-Apache-2.0.txt
+  - - LICENSE.BSD
+    - packaging-BSD-2-Clause.txt
+  spdx: Apache-2.0
+  bugs_from:
+  - packaging_infinity_self_comparison_001

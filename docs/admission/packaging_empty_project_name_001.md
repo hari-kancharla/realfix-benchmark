@@ -12,7 +12,7 @@ Case id:       packaging_empty_project_name_001
 Upstream:      pypa/packaging
 Buggy commit:  fb82782df51f9a33bf9d2a489361a3784bb739ff
 Fixed commit:  84833cc16be84bc7f1d9f64e2818afe0dd48aade
-Builder: Hari Kancharla            Build date: 2026-04-09
+Builder: Hari Kancharla            Build date: 2026-08-24
 ```
 
 ## 1. Provenance
@@ -26,7 +26,7 @@ Builder: Hari Kancharla            Build date: 2026-04-09
 > fixed tree `bdb498bc3f426ac2dd7bc0700115782e0678b6e4`. Ancestry is re-proved on every rebuild by
 > `scripts/rebuild_pack.py` (`git merge-base --is-ancestor`), which CI runs.
 
-Provenance verified by: Hari Kancharla   Date: 2026-04-09
+Provenance verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 2. Historical evidence
 - [x] Issue and/or PR URLs recorded, with their relationship to the fixed commit.
@@ -37,7 +37,7 @@ Provenance verified by: Hari Kancharla   Date: 2026-04-09
 > PR https://github.com/pypa/packaging/pull/1305
 > Defect evidence: PR #1305 ("reject empty project name in wheel/sdist filename parsers") shows that -1.0-py3-none-any.whl and -1.0.tar.gz parsed as nameless distributions. The PR extends test_parse_wheel_invalid_filename and test_parse_sdist_invalid_filename with those filenames.
 
-Historical evidence verified by: Hari Kancharla   Date: 2026-04-09
+Historical evidence verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 3. Regression reproduction
 - [x] Targeted regression test path and function recorded.
@@ -51,7 +51,7 @@ Historical evidence verified by: Hari Kancharla   Date: 2026-04-09
 > deterministic=pass across 3 runs.
 > Environment: Python 3.11, pytest 8.3.5, network none.
 
-Regression reproduction verified by: Hari Kancharla   Date: 2026-04-09
+Regression reproduction verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 4. Path classification
 - [x] Complete diff name-status recorded; every path classified.
@@ -61,7 +61,7 @@ Regression reproduction verified by: Hari Kancharla   Date: 2026-04-09
 > Measured changed paths: `src/packaging/utils.py`, `tests/test_utils.py`
 > Selectors: `src/packaging`; tests root `tests`.
 
-Path classification verified by: Hari Kancharla   Date: 2026-04-09
+Path classification verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 5. Execution environment
 - [x] Networking disabled. No credentials, external services, or submodules.
@@ -71,7 +71,7 @@ Path classification verified by: Hari Kancharla   Date: 2026-04-09
 > Measured: image `realfix-pilot:2`, network `none`, plugins `none`,
 > submodules `none`, extra deps: none.
 
-Execution environment verified by: Hari Kancharla   Date: 2026-04-09
+Execution environment verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 6. Task-surface leakage
 - [x] Ground-truth vocabulary checked against tests, comments, filenames, patch wording.
@@ -84,7 +84,7 @@ Execution environment verified by: Hari Kancharla   Date: 2026-04-09
 > Analysis: Reviewer-visible surfaces expose filename-parser vocabulary (helpers parse_wheel_filename / parse_sdist_filename; added comments say "Empty project name"). Ground truth paraphrases the defect ("nameless distribution", "empty name") and is checked by strict contamination lint.
 > Leakage risk: **low** - ground-truth wording paraphrases the defect and strict contamination lint passes.
 
-Task-surface leakage verified by: Hari Kancharla   Date: 2026-04-09
+Task-surface leakage verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 6b. Historical exposure
 - [x] Upstream fix date, issue/PR public date, benchmark publication date recorded.
@@ -96,7 +96,7 @@ Task-surface leakage verified by: Hari Kancharla   Date: 2026-04-09
 > importer and carried in the case's `origin` block.
 > Exposure risk: **low** - the fix became public on 2026-06-30, recently enough that it may postdate the evaluated model's cutoff; this is a date relationship, not proof of non-exposure.
 
-Historical exposure verified by: Hari Kancharla   Date: 2026-04-09
+Historical exposure verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 7. Mutation
 - [x] Mutation run recorded with limit and viable-mutant count.
@@ -106,7 +106,7 @@ Historical exposure verified by: Hari Kancharla   Date: 2026-04-09
 
 > Measured on `realfix-pilot:2` at limit 25: **100% kill on 13 mutants**.
 
-Mutation verified by: Hari Kancharla   Date: 2026-04-09
+Mutation verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 8. Licensing
 - [x] Upstream SPDX and license-file blob SHAs at the pinned commit recorded.
@@ -121,7 +121,7 @@ Mutation verified by: Hari Kancharla   Date: 2026-04-09
 > Each vendored file was hashed and matches the upstream blob at the pinned commit.
 > Blobs identical at both commits: True.
 
-Licensing verified by: Hari Kancharla   Date: 2026-04-09
+Licensing verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 9. Deterministic rebuild
 - [x] Two consecutive rebuilds produce byte-identical content and `pack.sha256`.
@@ -130,7 +130,7 @@ Licensing verified by: Hari Kancharla   Date: 2026-04-09
 > Measured: CI rebuilds every case from its upstream clone and fails the build unless
 > `git diff --exit-code` on the pack is empty.
 
-Deterministic rebuild verified by: Hari Kancharla   Date: 2026-04-09
+Deterministic rebuild verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 10. Control behavior
 - [x] `reference-patch` validates the case.
@@ -141,12 +141,12 @@ Deterministic rebuild verified by: Hari Kancharla   Date: 2026-04-09
 > `control:bad_patch`, `control:malformed_patch`, `control:detects_no_patch` and
 > `control:keyword_gamer` validate none.
 
-Control behavior verified by: Hari Kancharla   Date: 2026-04-09
+Control behavior verified by: Hari Kancharla   Date: 2026-08-28
 
 ## 11. Final admission decision
 
 Decision (accepted / hold / rejected / deprecated): accepted
 Acceptance level (provisional / paper-grade): provisional
-Builder: Hari Kancharla   Date: 2026-04-09
+Builder: Hari Kancharla   Date: 2026-08-28
 Independent reviewer (required for paper-grade; a real person, not the builder
 or any automation): __________________  Date: __________

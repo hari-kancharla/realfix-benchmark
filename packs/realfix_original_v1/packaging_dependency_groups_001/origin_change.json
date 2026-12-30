@@ -1,0 +1,11 @@
+{
+  "base": "c4d2b3a440873410e92bbb3d247606f978cd3f69",
+  "bugs_from": [
+    "packaging_dependency_group_error_cache_001"
+  ],
+  "head": "a3b6a1f6c34182414558ad3628814cce1f039004",
+  "head_subject": "feat: add a new `packaging.dependency_groups` module, based on the existing `dependency-groups` package (#1065)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

@@ -1,0 +1,11 @@
+{
+  "base": "1b26f8455d8c886cbfd37839eafab3373d1809f2",
+  "bugs_from": [
+    "packaging_empty_project_name_001"
+  ],
+  "head": "da68002685b0a7d0027e189129d6bde35303a58b",
+  "head_subject": "Add functions for parsing wheel and sdist filenames (#387)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}
