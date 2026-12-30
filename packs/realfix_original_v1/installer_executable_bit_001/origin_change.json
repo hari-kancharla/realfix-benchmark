@@ -1,0 +1,11 @@
+{
+  "base": "bf68f7b045ffc08784af03cf2433548c9ee9e8ca",
+  "bugs_from": [
+    "installer_unbound_executable_001"
+  ],
+  "head": "245896289a590bd9be505bd061d4f49372948a16",
+  "head_subject": "Merge pull request #90 from pradyunsg/preserve-executable-bit",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "pypa/installer"
+}

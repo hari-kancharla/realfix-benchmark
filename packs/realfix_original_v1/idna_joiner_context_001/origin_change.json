@@ -1,0 +1,11 @@
+{
+  "base": "cd58a23173d2b0a40b95ee680baf3e59e8d33966",
+  "bugs_from": [
+    "idna_unknown_codepoint_joiner_001"
+  ],
+  "head": "c1b3154939907fab67c5754346afaebe165ce8e6",
+  "head_subject": "Merge pull request #172 from kjd/optimize-contextj",
+  "kind": "regression",
+  "mode": "original_change",
+  "source_label": "kjd/idna"
+}

@@ -1,0 +1,11 @@
+{
+  "base": "2269f6e287a90121e5fae4bf0b7479d95b7f0e1c",
+  "bugs_from": [
+    "more_itertools_last_reversed_none_001"
+  ],
+  "head": "de5ba0e9994a8b3c174cd07dff746f2557ea3969",
+  "head_subject": "Merge pull request #454 from more-itertools/last-reversed",
+  "kind": "regression",
+  "mode": "original_change",
+  "source_label": "more-itertools/more-itertools"
+}

@@ -1,0 +1,11 @@
+{
+  "base": "ba499fc5f38c7441271c3f147cfd9abbc587556d",
+  "bugs_from": [
+    "more_itertools_numeric_range_reversed_empty_001"
+  ],
+  "head": "e08fff0833f6d692da9aa806cec6966bc35e6355",
+  "head_subject": "Make numeric_range an iterable (#363)",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "more-itertools/more-itertools"
+}

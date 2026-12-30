@@ -1,0 +1,37 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index 445460b..4890ed7 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2420,7 +2420,9 @@ class Parameter:
+ 
+                 value = None
+ 
+-        if self.expose_value:
++        # A parameter that resolves to None must not erase a value already set by
++        # another parameter sharing the same name.
++        if self.expose_value and ctx.params.get(self.name) is None:
+             ctx.params[self.name] = value  # type: ignore
+ 
+         return value, args
+@@ -2923,8 +2925,19 @@ class Option(Parameter):
+         # if we're the default one in which case we return the flag
+         # value as default.
+         if self.is_flag and not self.is_bool_flag:
+-            for param in ctx.command.params:
+-                if param.name == self.name and param.default is not None:
++            group = [p for p in ctx.command.params if p.name == self.name]
++
++            if len(group) > 1:
++                # Options sharing a name: the one marked as default wins, whatever
++                # order they were declared in.
++                for param in group:
++                    if param.default:
++                        if param.default is True:
++                            return t.cast(Option, param).flag_value
++                        return t.cast(Option, param).default
++
++            for param in group:
++                if param.default is not None:
+                     return t.cast(Option, param).default
+ 
+             return None

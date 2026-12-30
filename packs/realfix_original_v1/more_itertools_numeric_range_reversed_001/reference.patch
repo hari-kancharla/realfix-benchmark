@@ -1,0 +1,19 @@
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 9a8b663..1873bbe 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1787,8 +1787,12 @@ class numeric_range(abc.Sequence, abc.Hashable):
+                                                       repr(self._step))
+ 
+     def __reversed__(self):
+-        return iter(numeric_range(self._get_by_index(-1),
+-                                  self._start - self._step, -self._step))
++        try:
++            start = self._get_by_index(-1)
++        except IndexError:
++            return iter([])
++        return iter(numeric_range(start, self._start - self._step,
++                                  -self._step))
+ 
+     def count(self, value):
+         return int(value in self)

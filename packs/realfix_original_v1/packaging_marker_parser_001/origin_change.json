@@ -1,0 +1,12 @@
+{
+  "base": "2bd5da391c302f2f5a18fd3e2bd9fb3b75c02e34",
+  "bugs_from": [
+    "packaging_marker_extra_normalization_001",
+    "packaging_nested_extra_normalization_001"
+  ],
+  "head": "2e5593c1288b9f1b57bb1f79acc0ed5fd1b7009c",
+  "head_subject": "Handwritten parser for parsing requirements (#484)",
+  "kind": "regression",
+  "mode": "original_change",
+  "source_label": "pypa/packaging"
+}

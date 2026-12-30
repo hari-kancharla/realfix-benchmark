@@ -1,0 +1,13 @@
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 38d0470..a317f25 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -183,7 +183,7 @@ def last(iterable, default=_marker):
+         if isinstance(iterable, Sequence):
+             return iterable[-1]
+         # Work around https://bugs.python.org/issue38525
+-        elif hasattr(iterable, '__reversed__') and (hexversion != 0x030800F0):
++        elif getattr(iterable, '__reversed__', None) and (hexversion != 0x030800F0):
+             return next(reversed(iterable))
+         else:
+             return deque(iterable, maxlen=1)[-1]

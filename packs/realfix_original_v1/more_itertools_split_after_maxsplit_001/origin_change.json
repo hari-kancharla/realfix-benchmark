@@ -1,0 +1,11 @@
+{
+  "base": "15407c7185f817eb7c820ee3e82402eb4a41e2f8",
+  "bugs_from": [
+    "more_itertools_split_after_maxsplit_001"
+  ],
+  "head": "25d8991d5e0e328d154b18b041624996db322759",
+  "head_subject": "Merge pull request #382 from jferard/maxsplit",
+  "kind": "introduced_with_new_code",
+  "mode": "original_change",
+  "source_label": "more-itertools/more-itertools"
+}

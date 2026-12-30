@@ -1,0 +1,11 @@
+{
+  "base": "5c1239b0116b66492cdd0848144ab3c78a04495a",
+  "bugs_from": [
+    "click_shared_default_precedence_001"
+  ],
+  "head": "565f36d5bc4a15d304337b749e113fb4477b1843",
+  "head_subject": "Fix reconciliation of envvar with `default`, `flag_value` and `type` parameters for flag options (#2956)",
+  "kind": "regression",
+  "mode": "original_change",
+  "source_label": "pallets/click"
+}
