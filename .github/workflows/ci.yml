@@ -65,6 +65,14 @@ jobs:
       - name: Recheck saved control evidence
         run: python scripts/verify_controls.py runs/controls
 
+      - name: Original-change pack (rebuild, lint, certify)
+        run: |
+          docker build --tag realfix-original:1 docker/realfix_original
+          python scripts/build_original_pack.py --check
+          arena validate packs/realfix_original_v1
+          arena lint-cases packs/realfix_original_v1 --strict
+          arena certify-pack packs/realfix_original_v1 --limit 25 --determinism-runs 3 --strict verified
+
       - name: Retain control evidence, including failed attempts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -28,6 +28,12 @@ Each case directory has `before/` (fixed code), `after/` (buggy code), `pr.diff`
 fix, reversed) and `tests/` (the upstream suite at the fixed commit). The full case list
 is in [`docs/admission/`](docs/admission/).
 
+## Original-change cases
+
+`packs/realfix_original_v1` has 14 further cases built from the change that actually
+brought each bug in, so the diff does not contain the fix. They are candidates awaiting
+review. See [original changes](docs/original-changes.md).
+
 ## How a case is verified
 
 Nothing is asserted by hand. On every push, CI:
